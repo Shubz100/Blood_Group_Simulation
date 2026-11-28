@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Blood Group Testing Lab</title>
+<style>
+:root{--bg:#0a1620;--pn:#112332;--ln:#25445a;--tx:#e8f2f8;--mu:#8eaabb;--ac:#2ec4b6;--bad:#ff6b7a;--ok:#5ee08a;--wa:#ffc857;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+@supports(height:100dvh){html,body{height:100dvh}}
+button{font:inherit;color:var(--tx);background:#183348;border:1px solid var(--ln);border-radius:8px;padding:7px 10px;cursor:pointer;min-height:38px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:.15s}
+button:hover:not(:disabled){background:#1f4260;border-color:var(--ac)}button:disabled{opacity:.4;cursor:default}button.on{background:var(--ac);color:#04211f;border-color:var(--ac);font-weight:600}
+#app{display:grid;height:100%;grid-template-columns:268px 1fr minmax(0,32vw);grid-template-areas:"s v e"}
+#side{grid-area:s;background:var(--pn);border-right:1px solid var(--ln);padding:14px;overflow:auto}
+#view{grid-area:v;position:relative;min-height:300px;overflow:hidden}
+#cv{width:100%;height:100%;display:block;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+#res{grid-area:e;background:var(--pn);border-left:1px solid var(--ln);padding:12px;overflow:auto}
+h1{font-size:17px;margin:0 0 10px}h1 b{color:var(--ac)}h2{font-size:11px;text-transform:uppercase;letter-spacing:1.2px;color:var(--mu);margin:14px 0 6px}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row>button{flex:1}
+#sl{margin:0;padding:0;list-style:none;display:grid;gap:4px}#sl li{position:relative;padding:6px 9px 6px 30px;border-radius:8px;border:1px solid var(--ln);color:var(--mu);font-size:13px}
+#sl li:before{content:attr(data-n);position:absolute;left:10px}#sl .dn:before{content:"✓";color:var(--ok)}#sl .cu{border-color:var(--ac);color:var(--tx);box-shadow:0 0 0 1px var(--ac) inset}
+.card{background:#0c1c29;border:1px solid var(--ln);border-radius:10px;padding:10px;font-size:13px;color:#cfe0ea;margin-top:8px}.card b{color:var(--ac)}.card p{margin:6px 0 0}
+.ft{color:var(--mu);font-size:11.5px}
+#opts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#opts button{font-size:16px;font-weight:700;padding:10px 0}
+#opts .rt{background:#1d5a3a;border-color:var(--ok)}#opts .wr{background:#5a2330;border-color:var(--bad)}
+.tb{width:100%;border-collapse:collapse}.tb td{padding:5px 8px;border:1px solid var(--ln)}.tb .ag{color:var(--wa);font-weight:600}.tb .no{color:var(--ok)}
+#zm{position:absolute;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));display:grid;gap:6px;z-index:2}#zm button{width:44px;height:44px;font-size:20px;padding:0;background:#0c1c29dd}
+#start{position:absolute;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#0a162088,#0a1620ee);text-align:center;padding:20px;transition:opacity .6s;z-index:5}
+#start h2{font-size:12px;color:var(--ac)}#start h1{font-size:clamp(24px,4vw,38px)}#start p{max-width:470px;color:#b8cfdc;margin:8px auto 18px}
+#go{font-size:17px;padding:13px 30px;background:var(--ac);color:#04211f;font-weight:700;border:0;border-radius:30px;box-shadow:0 0 30px #2ec4b680}
+#toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-90px);background:#0c1c29ee;border:1px solid var(--ac);padding:9px 16px;border-radius:24px;transition:.4s;pointer-events:none;max-width:90%;text-align:center;z-index:4}#toast.show{transform:translate(-50%,0)}
+#say{position:absolute;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:62%;background:#0c1c29ee;border:1px solid var(--ln);border-radius:16px 16px 16px 4px;padding:8px 13px;opacity:0;transition:.3s;pointer-events:none;z-index:3}#say.show{opacity:1}
+#pc{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}#pc button{padding:6px 0;font-weight:600}
+@media(min-width:901px) and (max-width:1200px){html,body{height:auto}#app{height:auto;min-height:100vh;min-height:100dvh;grid-template-columns:240px 1fr;grid-template-rows:58vh auto;grid-template-rows:58dvh auto;grid-template-areas:"s v" "s e"}#side{position:sticky;top:0;max-height:100dvh}}
+@media(max-width:900px){html,body{height:auto}#app{height:auto;grid-template-columns:1fr;grid-template-areas:"v" "e" "s"}#view{height:52vh;height:52dvh;position:sticky;top:0;z-index:3}}
+@media(orientation:landscape) and (max-height:520px){#view{height:86vh;height:86dvh}}
+</style></head><body>
+<div id="app">
+<div id="side"><h1>Blood <b>Group</b> Lab</h1><h2>Procedure</h2><ol id="sl"></ol><div class="card" id="msg"></div><div class="card ft" id="fact"></div>
+<h2>Controls</h2><div class="row"><button id="bg" class="on">Guide: on</button><button id="bs" class="on">Sound: on</button></div><div class="row" style="margin-top:6px"><button id="bn">New patient</button><button id="br">Retry same</button></div><h2>Choose next patient</h2><div id="pc"></div><p class="ft" style="margin:6px 0 0">🎲 = random. Pick a group to practise it; the patient changes straight away.</p>
+<div class="card ft"><b>Disclaimer:</b> This is an educational simulation for First Year practical learning only. It does not replace supervised laboratory training, and must never be used to determine a real person’s blood group or for any clinical decision. In a real lab, always follow your institute’s biosafety rules (gloves, sharps disposal, patient identification, cross-matching).</div></div>
+<div id="view"><canvas id="cv"></canvas><div id="zm"><button id="zi">+</button><button id="zo">−</button><button id="zr">⟲</button></div><div id="toast"></div><div id="say"></div>
+<div id="start"><div><h2>FIRST YEAR PRACTICAL · HAEMATOLOGY</h2><h1>Blood <b>Group</b> Testing Lab</h1><p>Clean the site, tie the tourniquet, draw blood, drop it on a slide and add Anti-A, Anti-B and Anti-D. Every step is guided and snaps into place like a magnet. Then identify the blood group!</p><button id="go">Start simulation</button></div></div></div>
+<div id="res"><h2>Reaction</h2><div class="card" id="tm" style="margin-top:0">Complete the steps to start the reaction.</div><h2>Magnified view</h2><div id="mg" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px"></div><h2>Which blood group is this?</h2><div id="opts"></div><div id="fb"></div><div id="ex"></div><p class="ft" id="sc"></p></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),V=THREE.Vector3,PI=Math.PI;
+const cv=$('#cv'),R=new THREE.WebGLRenderer({canvas:cv,antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;
+const sc=new THREE.Scene();sc.background=new THREE.Color(0x0a1620);const cam=new THREE.PerspectiveCamera(40,1,.1,100);
+sc.add(new THREE.HemisphereLight(0xffffff,0x2a4256,.85));
+const dl=new THREE.DirectionalLight(0xffffff,.85);dl.position.set(3,10,6);dl.castShadow=true;dl.shadow.mapSize.set(1024,1024);Object.assign(dl.shadow.camera,{left:-10,right:10,top:8,bottom:-8,near:1,far:30});dl.shadow.camera.updateProjectionMatrix();sc.add(dl);
+const M=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o));
+const mk=(g,m,x=0,y=0,z=0,p)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;if(p)p.add(o);return o};
+mk(new THREE.BoxGeometry(18,.3,10),M(0x34576d),0,-.15,.5,sc);
+// arm
+const AZ=-1.2,AY=.5,arm=new THREE.Group();sc.add(arm),S=M(0xe8b898,{roughness:.7});
+function cyl(rt,rb,l,x,m){const o=mk(new THREE.CylinderGeometry(rt,rb,l,28),m,x,AY,AZ,arm);o.rotation.z=-PI/2;return o}
+cyl(.36,.5,4.5,-.25,S);cyl(.5,.5,1.7,-3.35,S);cyl(.62,.62,3,-5.7,M(0x3a7ca5));
+mk(new THREE.BoxGeometry(1.2,.3,1),S,2.6,.3,AZ,arm);
+function capX(r,l,x,z,ry){const g=new THREE.Group();g.position.set(x,.22,z);g.rotation.y=ry||0;const c=mk(new THREE.CylinderGeometry(r,r,l,12),S,0,0,0,g);c.rotation.z=PI/2;mk(new THREE.SphereGeometry(r,12,10),S,-l/2,0,0,g);mk(new THREE.SphereGeometry(r,12,10),S,l/2,0,0,g);arm.add(g)}
+[[-.36,.85],[-.12,1],[.12,.92],[.36,.74]].forEach(([d,l])=>capX(.1,l,3.2+l/2,AZ+d));capX(.12,.8,2.55,AZ+.62,-.6);
+const surf=(x,dz)=>{const r=x<-2.5?.5:.5-.14*(x+2.5)/4.5;return AY+Math.sqrt(r*r-dz*dz)+.012};
+const VC=[[[-3.6,-.18],[-3,-.12],[-2.5,0],[-2,.12],[-1.4,.2]],[[-3.1,.25],[-2.8,.1],[-2.5,0]]];
+function veins(r,c){const g=new THREE.Group();VC.forEach(a=>g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(a.map(([x,d])=>new V(x,surf(x,d),AZ+d))),24,r,8),M(c,{transparent:true,opacity:.5}))));arm.add(g);return g}
+const vein=new THREE.Group(),vein2=veins(.04,0x5b7bc4);vein2.visible=false;
+const clean=mk(new THREE.CylinderGeometry(.512,.512,.9,24,1,true,-PI/2-.55,1.1),new THREE.MeshBasicMaterial({color:0xffe3cf,transparent:true,opacity:.5,side:THREE.DoubleSide}),-2.5,AY,AZ,arm);clean.rotation.z=-PI/2;clean.visible=false;
+// items
+const I={};
+function label(t,x,z){const c=document.createElement('canvas');c.width=256;c.height=64;const g=c.getContext('2d');g.font='600 30px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#cfe0ea';g.fillText(t,128,42);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(2,.5,1);s.position.set(x,.05,z);sc.add(s)}
+function item(k,g,home,rh,rp,t){g.position.copy(home);g.rotation.set(...rh);g.userData={home:home.clone(),rh,rp};g.traverse(o=>{if(o.isMesh){o.castShadow=true;o.userData.k=k;o.material.emissive.setHex(0x2ec4b6);o.material.emissiveIntensity=0}});sc.add(g);I[k]=g;label(t,home.x,home.z+.95)}
+const TY=2.8;
+{const g=new THREE.Group();mk(new THREE.CylinderGeometry(.38,.38,.12,24),M(0xfdf1f1),0,0,0,g);mk(new THREE.CylinderGeometry(.3,.3,.14,24),M(0xf7b6c2),0,0,0,g);item('swab',g,new V(-5.6,.08,TY),[0,0,0],[0,0,0],'Spirit swab')}
+{const g=new THREE.Group();mk(new THREE.TorusGeometry(.45,.08,10,32),M(0xff8a3d),0,0,0,g);item('tq',g,new V(-4.2,.1,TY),[PI/2,0,0],[PI/2,0,0],'Tourniquet')}
+let pg,bl,fl=0;const NT=1.12;
+{const g=new THREE.Group();mk(new THREE.CylinderGeometry(.17,.17,1.5,20),M(0xcfe8f5,{transparent:true,opacity:.28,roughness:.1}),0,.25,0,g);mk(new THREE.BoxGeometry(.55,.04,.22),M(0xdde8ee),0,1,0,g);mk(new THREE.CylinderGeometry(.07,.12,.12,12),M(0xdde8ee),0,-.56,0,g);mk(new THREE.CylinderGeometry(.035,.005,.5,8),M(0xb8c4cc,{metalness:.8,roughness:.3}),0,-.87,0,g);
+bl=mk(new THREE.CylinderGeometry(.15,.15,1,16),M(0xb3121f),0,0,0,g);pg=new THREE.Group();g.add(pg);mk(new THREE.CylinderGeometry(.15,.15,.1,16),M(0x222222),0,0,0,pg);mk(new THREE.CylinderGeometry(.045,.045,1,8),M(0xdde8ee),0,.55,0,pg);mk(new THREE.CylinderGeometry(.2,.2,.04,16),M(0xdde8ee),0,1.07,0,pg);
+item('syr',g,new V(-2.2,.2,TY),[0,0,PI/2],[0,0,-.6],'Syringe')}
+function setFill(f){fl=f;const py=-.45+f*1.3;pg.position.y=py;bl.scale.y=Math.max(.001,py+.45);bl.position.y=-.5+bl.scale.y/2;bl.visible=f>.01}setFill(0);
+function vial(k,col,x,t){const g=new THREE.Group(),gl={transparent:true,opacity:.3,roughness:.1};mk(new THREE.CylinderGeometry(.3,.3,1,20),M(0xdfeaf2,gl),0,0,0,g);mk(new THREE.CylinderGeometry(.26,.26,.7,20),M(col,{roughness:.3}),0,-.12,0,g);mk(new THREE.CylinderGeometry(.12,.3,.25,20),M(0xdfeaf2,gl),0,.625,0,g);mk(new THREE.CylinderGeometry(.08,.08,.3,12),M(0x222b33),0,.9,0,g);item(k,g,new V(x,.5,TY),[0,0,0],[0,0,0],t)}
+vial('vA',0x3b82f6,.4,'Anti-A');vial('vB',0xf2d33b,1.5,'Anti-B');vial('vD',0xeeeeee,2.6,'Anti-D');
+{const g=new THREE.Group();mk(new THREE.CylinderGeometry(.5,.45,.9,24),M(0xf2c230),0,.45,0,g);mk(new THREE.CylinderGeometry(.52,.52,.1,24),M(0xd93a3a),0,.95,0,g);mk(new THREE.BoxGeometry(.4,.04,.08),M(0x111111),0,1.01,0,g);g.position.set(.8,0,-3);sc.add(g);label('Sharps bin',.8,-2.1)}
+// slide
+const SL=new V(4.2,0,1.3),slide=new THREE.Group();slide.position.copy(SL);sc.add(slide);
+mk(new THREE.BoxGeometry(3.6,.08,1.3),M(0xe6f1f7,{transparent:true,opacity:.55,roughness:.1}),0,.04,0,slide);label('Glass slide',SL.x,SL.z+1);
+{const c=document.createElement('canvas');c.width=720;c.height=260;const g=c.getContext('2d');g.font='700 30px system-ui,sans-serif';g.textAlign='center';g.fillStyle='#1c4a63';['Anti-A','Anti-B','Anti-D'].forEach((t,i)=>g.fillText(t,360+(i-1)*220,236));
+const p=new THREE.Mesh(new THREE.PlaneGeometry(3.6,1.3),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true}));p.rotation.x=-PI/2;p.position.y=.092;slide.add(p)}
+const W=[0,1,2].map(i=>{const c=document.createElement('canvas');c.width=c.height=128;const t=new THREE.CanvasTexture(c);const m=new THREE.Mesh(new THREE.CircleGeometry(.42,40),new THREE.MeshBasicMaterial({map:t,transparent:true}));m.rotation.x=-PI/2;m.position.set((i-1)*1.1,.095,-.12);slide.add(m);return{c,t,x:SL.x+(i-1)*1.1,z:SL.z-.12}});
+let grp,Wd,want=null;const MG=[0,1,2].map(i=>{const c=document.createElement('canvas');c.width=c.height=128;c.style.cssText='width:100%;border-radius:8px;border:1px solid #25445a';$('#mg').appendChild(c);return c});
+function fresh(keep){if(!keep||!grp){grp={A:Math.random()<.5,B:Math.random()<.5,D:Math.random()<.5};if(want)grp={A:want.includes('A'),B:want.includes('B'),D:want.endsWith('+')}}Wd=[0,1,2].map(i=>({blood:0,rg:null,r:22,ag:[grp.A,grp.B,grp.D][i],pr:0,cl:Array.from({length:40},()=>{const a=Math.random()*6.283,d=Math.sqrt(Math.random())*40;return{x:64+Math.cos(a)*d,y:64+Math.sin(a)*d,r:3+Math.random()*4}})}))}
+function drawW(i){const w=W[i],s=Wd[i],g=w.c.getContext('2d');g.clearRect(0,0,128,128);g.fillStyle='rgba(230,245,255,.08)';g.beginPath();g.arc(64,64,60,0,7);g.fill();g.lineWidth=3;g.strokeStyle='rgba(120,160,185,.8)';g.stroke();
+if(s.blood){g.fillStyle='#c01f2e';g.beginPath();g.arc(64,64,s.r,0,7);g.fill();if(s.rg){g.lineWidth=4;g.strokeStyle=s.rg;g.beginPath();g.arc(64,64,s.r+2,0,7);g.stroke()}
+if(s.pr>0){g.globalAlpha=s.pr*.85;g.fillStyle='#f3cdd0';g.beginPath();g.arc(64,64,s.r-2,0,7);g.fill();g.globalAlpha=1;const n=Math.floor(s.pr*s.cl.length);for(let j=0;j<n;j++){const c=s.cl[j];g.fillStyle='#7d0c1a';g.beginPath();g.arc(c.x,c.y,c.r,0,7);g.fill();g.fillStyle='#b01a2c';g.beginPath();g.arc(c.x-1,c.y-1,c.r*.5,0,7);g.fill()}}}w.t.needsUpdate=true;const x=MG[i].getContext('2d');x.fillStyle='#0c1c29';x.fillRect(0,0,128,128);x.drawImage(w.c,0,0);x.fillStyle='#8eaabb';x.font='bold 13px system-ui,sans-serif';x.fillText(['Anti-A','Anti-B','Anti-D'][i],6,15)}
+fresh();W.forEach((_,i)=>drawW(i));
+// animation helpers
+const A=[];function an(d,f,e,lin){A.push({d:d*1000,t:0,f,e,lin})}
+function mv(o,p,r,s,d,cb){const p0=o.position.clone(),r0=[o.rotation.x,o.rotation.y,o.rotation.z],s0=o.scale.x;an(d,e=>{if(p)o.position.lerpVectors(p0,p,e);if(r)o.rotation.set(r0[0]+(r[0]-r0[0])*e,r0[1]+(r[1]-r0[1])*e,r0[2]+(r[2]-r0[2])*e);if(s!=null)o.scale.setScalar(s0+(s-s0)*e)},cb)}
+const back=(k,d)=>mv(I[k],I[k].userData.home,I[k].userData.rh,1,.5,d);
+function dropFall(a,b,col,cb){const s=mk(new THREE.SphereGeometry(.09,12,10),M(col),a.x,a.y,a.z);sc.add(s);an(.4,e=>s.position.lerpVectors(a,b,e*e),()=>{sc.remove(s);snd.drop();cb()})}
+// sound
+let AC,snOn=true;function tone(f,d,ty,v,f2,dl){if(!snOn||!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+(dl||0);o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}
+const snd={snap:()=>tone(500,.09,'triangle',.15,1100),pick:()=>tone(380,.05,'square',.04),drop:()=>tone(320,.12,'sine',.12,160),ok:()=>[523,659,784].forEach((f,i)=>tone(f,.25,'triangle',.12,0,i*.1)),bad:()=>tone(160,.3,'sawtooth',.08,90),tick:()=>tone(900,.04,'square',.03)};
+// steps
+const SP=['Clean the skin','Tie the tourniquet','Draw blood','Release the tourniquet','Drop blood on the slide','Dispose of the needle','Add Anti-A, Anti-B, Anti-D','Mix and wait 5 seconds','Identify the blood group'];
+const site=new V(-2.5,surf(-2.5,0),AZ),wt=i=>new V(W[i].x,.3,W[i].z),wp=i=>new V(W[i].x,.12,W[i].z),LV=[.67,.34,0];
+const ST=[
+{l:0,k:'swab',tip:site,off:new V(0,.07,0),r:[0,0,0],m:'Drag the spirit swab to the elbow crease and clean the skin.',h:'Always disinfect first. Swab over the vein in the cubital fossa.',run:d=>{const o=I.swab,b=o.position.clone();an(1.1,p=>o.position.set(b.x+Math.cos(p*20)*.16,b.y,b.z+Math.sin(p*20)*.16),()=>{clean.visible=true;toast('Skin cleaned ✓');say('Brr, that’s cold! 🥶');back('swab',d)},1)}},
+{l:1,k:'tq',tip:new V(-3.5,1,AZ),off:new V(0,-.5,0),r:[0,PI/2,0],s:1.35,m:'Drag the tourniquet onto the upper arm, above the elbow.',h:'Tie it about 7–10 cm above the elbow. It makes the veins engorged.',run:d=>{vein.visible=false;vein2.visible=true;toast('Veins are now visible');say('That’s a bit tight…');an(.5,()=>0,d)}},
+{l:2,k:'syr',tip:site,off:new V(.632,.924,0),r:[0,0,-.6],m:'Drag the syringe so the needle enters the vein at the elbow crease.',h:'Insert at a shallow angle with the bevel up, pointing towards the heart.',run:d=>{say('Ouch! 😬');shake();an(2.2,e=>setFill(e),()=>{toast('Blood drawn ✓');say('Almost done…');d()})}},
+{l:3,t:'tap',k:'tq',m:'Tap the tourniquet to release it, then the needle is withdrawn.',h:'Release the tourniquet before removing the needle.',run:d=>mv(I.tq,I.tq.userData.home,I.tq.userData.rh,1,.6,()=>{vein2.visible=false;say('Ahh, much better.');const s=I.syr;mv(s,s.position.clone().add(new V(0,1.2,0)),null,null,.4,()=>mv(s,s.userData.home,s.userData.rh,1,.7,d))})}];
+[0,1,2].forEach(i=>ST.push({l:4,k:'syr',v:'slide',tip:wt(i),off:new V(0,NT,0),r:[0,0,0],m:`Drag the syringe over well ${'ABD'[i]} and release one drop of blood.`,h:'Hold the syringe vertically, just above the slide. One drop per well.',run:d=>dropFall(wt(i).add(new V(0,.1,0)),wp(i),0xb3121f,()=>{Wd[i].blood=1;drawW(i);const f0=fl;an(.4,e=>setFill(f0+(LV[i]-f0)*e),()=>i==2?d():back('syr',d))})}));
+[['vA','#3b82f6',0x3b82f6,'Anti-A (blue)'],['vB','#f2d33b',0xf2d33b,'Anti-B (yellow)'],['vD','#ffffff',0xffffff,'Anti-D (Rh)']].forEach(([k,c,h,n],i)=>ST.push({l:5,k,v:'slide',tip:wt(i),off:new V(0,1.05,0),r:[0,0,PI],m:`Drag the ${n} bottle over well ${'ABD'[i]} and add one drop to the blood.`,h:'Use a separate dropper for each reagent so they never mix.',run:d=>dropFall(wt(i).add(new V(0,.1,0)),wp(i),h,()=>{Wd[i].rg=c;an(.5,e=>{Wd[i].r=22+24*e;drawW(i)},()=>back(k,d))})}));
+ST.push({l:6,t:'auto',v:'close',m:'Mixing gently… agglutination appears after 5 seconds.',h:'Rock the slide and watch each well.',run:d=>{let last=6;an(5,p=>{slide.rotation.z=Math.sin(p*38)*.04;slide.rotation.x=Math.cos(p*29)*.03;Wd.forEach((s,i)=>{s.pr=s.ag?Math.max(0,(p-.2)/.8):0;drawW(i)});const n=Math.ceil(5*(1-p));if(n!=last){last=n;snd.tick()}$('#tm').textContent='Mixing… '+n+' s'},()=>{slide.rotation.set(0,0,0);Wd.forEach((s,i)=>{if(s.ag)s.pr=1;drawW(i)});$('#tm').textContent='Reaction complete. Look for clumps in each well.';toast('Reaction complete. What is the blood group?');d()},1)}},
+{l:7,t:'quiz',v:'close',m:'Observe the three wells, then choose the blood group on the right.',h:'Clumps (agglutination) mean that antigen is present.'});
+const LM=[0,1,2,3,4,6,7,8],BT=new V(.8,1,-3);ST.forEach(s=>s.l=LM[s.l]);
+ST.splice(7,0,{l:5,k:'syr',v:'bin',tip:BT,off:new V(0,NT,0),r:[0,0,0],m:'Drag the used syringe to the sharps bin. Never recap or reuse a needle.',h:'Sharps go straight into a puncture-proof container.',run:d=>{const s=I.syr;mv(s,s.position.clone().add(new V(0,-1.2,0)),null,null,.4,()=>{s.visible=false;toast('Sharps disposed safely ✓');snd.drop();ripple(BT);d()})}});
+const FACTS=['Let the alcohol dry for about 30 seconds. Blowing on the site contaminates it.','Keep a tourniquet on for less than 1 minute, or the results can be altered.','The median cubital vein is the usual choice: large, close to the surface and well anchored.','Releasing the tourniquet before the needle comes out reduces bruising and pain.','Karl Landsteiner discovered the ABO groups in 1901 and later won a Nobel Prize for it.','Never recap needles. Sharps go straight into a puncture-proof container.','Anti-A is traditionally dyed blue, Anti-B yellow, and Anti-D is colourless or straw-coloured.','Slide tests are read within about 2 minutes. Drying at the edges can fake clumping.','Blood group frequencies differ between populations. Rh negative is much less common than Rh positive in most regions.'];
+function ripple(p){const m=new THREE.Mesh(new THREE.RingGeometry(.2,.28,32),new THREE.MeshBasicMaterial({color:0x2ec4b6,transparent:true,side:THREE.DoubleSide,depthTest:false}));m.rotation.x=-PI/2;m.position.copy(p);m.renderOrder=6;sc.add(m);an(.6,e=>{m.scale.setScalar(1+e*4);m.material.opacity=1-e},()=>sc.remove(m))}
+let sy;function say(m){const e=$('#say');e.textContent='🧑 '+m;e.classList.add('show');clearTimeout(sy);sy=setTimeout(()=>e.classList.remove('show'),2600)}
+function shake(){an(.6,p=>{arm.position.x=Math.sin(p*60)*.02*(1-p)},()=>arm.position.x=0,1)}
+function confetti(){const cl=[0x2ec4b6,0xffc857,0xff6b7a,0x5ee08a,0x7aa7ff];for(let i=0;i<40;i++){const m=new THREE.Mesh(new THREE.SphereGeometry(.07,6,5),new THREE.MeshBasicMaterial({color:cl[i%5]})),p=new V(SL.x,.3,SL.z),v=new V((Math.random()-.5)*5,3+Math.random()*3,(Math.random()-.5)*5);m.position.copy(p);sc.add(m);an(1.6,t=>{const s=t*1.6;m.position.set(p.x+v.x*s,p.y+v.y*s-3*s*s,p.z+v.z*s)},()=>sc.remove(m),1)}}
+const FV={bin:[new V(1.4,0,-.4),11.5],arm:[new V(-1.4,.3,0),11.5],slide:[new V(2,0,1.3),10.5],close:[new V(4.2,0,1.2),6.8]};
+let si=-1,busy=true,drag=null,guide=true,score=[0,0],qReady=false,streak=0,t0=0;
+const sl=$('#sl');SP.forEach((t,i)=>{const li=document.createElement('li');li.textContent=t;li.dataset.n=i+1;sl.appendChild(li)});
+function ui(){const st=ST[si],l=st?st.l:99;[...sl.children].forEach((li,i)=>li.className=i<l?'dn':i==l?'cu':'');$('#msg').innerHTML=st?`<b>Step ${l+1} · ${SP[l]}</b><br>${st.m}${guide?`<br><span style="color:var(--mu)">${st.h}</span>`:''}`:'<b>Finished.</b><br>Read the explanation, then start the next patient.';$('#fact').innerHTML=FACTS[l]?'<b>Did you know?</b> '+FACTS[l]:''}
+const fin=()=>{busy=false;go(si+1)};
+function go(n){si=n;const st=ST[n];ui();if(!st)return;const v=FV[st.v||'arm'];ct.t.copy(v[0]);ct.r=v[1];if(st.t=='auto'){busy=true;st.run(fin)}else if(st.t=='quiz'){qReady=true;od.querySelectorAll('button').forEach(b=>b.disabled=false);toast('Now choose the blood group')}}
+let tt;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2400)}
+const gn=()=>(grp.A&&grp.B?'AB':grp.A?'A':grp.B?'B':'O')+(grp.D?'+':'-'),mn=s=>s.replace('-','−');
+const od=$('#opts');['A+','A-','B+','B-','AB+','AB-','O+','O-'].forEach(v=>{const b=document.createElement('button');b.textContent=mn(v);b.dataset.v=v;b.disabled=true;b.onclick=()=>ans(v);od.appendChild(b)});
+function extra(){const T=['O-','O+','A-','A+','B-','B+','AB-','AB+'],ag=t=>({A:t.includes('A'),B:t.includes('B'),D:t.endsWith('+')}),can=(d,r)=>{const a=ag(d),b=ag(r);return(!a.A||b.A)&&(!a.B||b.B)&&(!a.D||b.D)},n=gn(),L=a=>a.map(mn).join(', '),{A,B,D}=grp;
+const svg=`<svg viewBox="0 0 120 70" width="120" style="float:right;margin:0 0 4px 8px"><circle cx="60" cy="35" r="26" fill="#c01f2e"/>${A?'<polygon points="60,2 54,12 66,12" fill="#3b82f6"/>':''}${B?'<circle cx="94" cy="35" r="6" fill="#f2d33b"/>':''}${D?'<rect x="22" y="31" width="8" height="8" fill="#fff"/>':''}<text x="60" y="39" text-anchor="middle" font-size="11" fill="#fff">RBC</text><text x="60" y="68" text-anchor="middle" font-size="8" fill="#8eaabb">▲A  ●B  ■D antigens</text></svg>`;
+return `<p><b>Red cell antigens:</b>${svg} ${[A&&'A',B&&'B',D&&'D'].filter(Boolean).join(', ')||'none (group O, Rh negative)'}.</p><p><b>Can donate red cells to:</b> ${L(T.filter(r=>can(n,r)))}.<br><b>Can receive from:</b> ${L(T.filter(d=>can(d,n)))}.</p><p class="ft">Biosafety reminder: sharps go in the sharps bin and the sample is labelled with the patient’s ID.</p>`}
+const pc=$('#pc');['Random','A+','A-','B+','B-','AB+','AB-','O+','O-'].forEach((v,i)=>{const b=document.createElement('button');b.textContent=i?mn(v):'🎲';b.className=i?'':'on';b.onclick=()=>{want=i?v:null;[...pc.children].forEach(x=>x.classList.toggle('on',x==b));if(si>=0)reset();else toast('Patient chosen: '+(i?mn(v):'random'))};pc.appendChild(b)});
+$('#br').onclick=()=>{if(si>=0)reset(true)};
+function expl(){const{A,B,D}=grp,r=(l,x)=>`<tr><td>${l}</td><td class="${x?'ag':'no'}">${x?'Agglutination':'No agglutination'}</td></tr>`,pl=A&&B?'neither anti-A nor anti-B':A?'anti-B':B?'anti-A':'both anti-A and anti-B';
+return `<h2>Explanation</h2><div class="card"><table class="tb">${r('Anti-A (well A)',A)}${r('Anti-B (well B)',B)}${r('Anti-D (well D)',D)}</table>
+<p><b>Reading the slide.</b> Anti-A ${A?'clumped the cells, so the A antigen is present':'did not react, so there is no A antigen'}. Anti-B ${B?'clumped the cells, so the B antigen is present':'did not react, so there is no B antigen'}. Anti-D ${D?'clumped the cells, so the D (Rh) antigen is present':'did not react, so the D (Rh) antigen is absent'}.</p>
+<p><b>Result: ${mn(gn())}.</b> ${A&&B?'Both A and B antigens means group AB.':A?'Only the A antigen means group A.':B?'Only the B antigen means group B.':'Neither A nor B antigen means group O.'} ${D?'Anti-D agglutination means Rh positive.':'No reaction with Anti-D means Rh negative.'}</p>
+<p><b>Plasma antibodies:</b> this person’s plasma has ${pl}, which is why mismatched transfusion is dangerous.</p>
+<p class="ft">Agglutination happens when antibodies in the reagent bind antigens on neighbouring red cells and cross-link them into visible clumps. ${D?'':'In practice, an Rh-negative result is confirmed with a weak D test, and forward grouping is confirmed by reverse (serum) grouping.'}</p>${extra()}</div>`}
+function ans(v){if(!qReady)return;qReady=false;const n=gn(),ok=v==n;score[1]++;if(ok){score[0]++;streak++}else streak=0;si=ST.length;ui();od.querySelectorAll('button').forEach(b=>{b.disabled=true;if(b.dataset.v==n)b.className='rt';else if(b.dataset.v==v)b.className='wr'});ok?(snd.ok(),confetti(),say('Great job, doctor! 🎉')):snd.bad();
+$('#fb').innerHTML=`<div class="card" style="border-color:var(--${ok?'ok':'bad'})"><b>${ok?'Correct! 🎉':'Not quite.'}</b> ${ok?'This patient is':'You chose '+mn(v)+', but the correct answer is'} <b>${mn(n)}</b>. <span class="ft">Time ${Math.round((Date.now()-t0)/1000)} s · streak ${streak}</span><br><button id="nx" class="on" style="margin-top:8px">Next patient ▶</button></div>`;$('#nx').onclick=()=>reset();$('#ex').innerHTML=expl();$('#sc').textContent=`Score: ${score[0]} / ${score[1]}`;$('#ex').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function reset(keep){A.length=0;drag=null;fresh(keep);Object.values(I).forEach(g=>{g.position.copy(g.userData.home);g.rotation.set(...g.userData.rh);g.scale.setScalar(1);g.visible=true});slide.rotation.set(0,0,0);setFill(0);vein.visible=true;vein2.visible=false;clean.visible=false;W.forEach((_,i)=>drawW(i));
+od.querySelectorAll('button').forEach(b=>{b.disabled=true;b.className=''});$('#fb').innerHTML=$('#ex').innerHTML='';$('#tm').textContent='Complete the steps to start the reaction.';busy=false;qReady=false;t0=Date.now();go(0)}
+// camera + input
+const cs={t:FV.arm[0].clone(),r:11.5,th:0,ph:.72},ct={t:FV.arm[0].clone(),r:11.5};let zf=1;
+const ray=new THREE.Raycaster(),pt=new THREE.Vector2(),pl=new THREE.Plane(new V(0,1,0),-1.7),P=new Map();let pd=0,orb=false;
+function ndc(e){const r=cv.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(pt,cam)}
+const tpOf=st=>st.tip.clone().add(st.off);
+function snap(){const st=ST[si],k=st.k;drag=null;busy=true;snd.snap();ripple(st.tip);mv(I[k],tpOf(st),st.r,st.s||1,.3,()=>st.run(fin))}
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size==2){const[a,b]=[...P.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);return}
+const st=ST[si];ndc(e);const h=!busy&&st?ray.intersectObjects(Object.values(I),true).find(x=>x.object.userData.k):null;
+if(h){const k=h.object.userData.k,ty=st.t||'drag';if(k==st.k&&ty=='tap'){busy=true;snd.pick();st.run(fin)}else if(k==st.k&&ty=='drag'){drag={k,goal:I[k].position.clone(),d:9};snd.pick();mv(I[k],null,I[k].userData.rp,null,.2)}else{snd.bad();toast('Not yet. '+st.m)}}else orb=true});
+cv.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);
+if(drag){ndc(e);const q=new V();if(ray.ray.intersectPlane(pl,q)){const tp=tpOf(ST[si]),d=Math.hypot(q.x-tp.x,q.z-tp.z);let f=Math.max(0,1-d/1.6);f=f*f*(3-2*f);q.x+=(tp.x-q.x)*f;q.z+=(tp.z-q.z)*f;q.y+=(tp.y-q.y)*f;drag.goal.copy(q);drag.d=d;if(d<.4)snap()}}
+else if(P.size==2){const[a,b]=[...P.values()],nd=Math.hypot(a[0]-b[0],a[1]-b[1]);zf=Math.min(1.8,Math.max(.45,zf*pd/nd));pd=nd}
+else if(orb){cs.th=Math.max(-1.2,Math.min(1.2,cs.th-dx*.006));cs.ph=Math.max(.25,Math.min(1.35,cs.ph-dy*.005))}});
+const up=e=>{P.delete(e.pointerId);if(!P.size){orb=false;if(drag){const k=drag.k;if(drag.d<.8)snap();else{drag=null;busy=true;toast('Move it closer to the glowing ring. It snaps in like a magnet.');back(k,()=>busy=false)}}}};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+cv.addEventListener('wheel',e=>{e.preventDefault();zf=Math.min(1.8,Math.max(.45,zf*(e.deltaY>0?1.08:.92)))},{passive:false});
+$('#zi').onclick=()=>zf=Math.max(.45,zf*.85);$('#zo').onclick=()=>zf=Math.min(1.8,zf/.85);$('#zr').onclick=()=>{zf=1;cs.th=0;cs.ph=.72};
+$('#bg').onclick=e=>{guide=!guide;e.target.textContent='Guide: '+(guide?'on':'off');e.target.classList.toggle('on',guide);ui()};
+$('#bs').onclick=e=>{snOn=!snOn;e.target.textContent='Sound: '+(snOn?'on':'off');e.target.classList.toggle('on',snOn)};
+$('#bn').onclick=()=>{if(si>=0)reset()};
+$('#go').onclick=()=>{try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}$('#start').style.opacity=0;setTimeout(()=>$('#start').style.display='none',600);reset()};
+function rs(){const r=$('#view').getBoundingClientRect();if(!r.width||!r.height)return;R.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}new ResizeObserver(rs).observe($('#view'));
+const mkr=new THREE.Group(),ring=new THREE.Mesh(new THREE.TorusGeometry(.36,.035,8,32),new THREE.MeshBasicMaterial({color:0x2ec4b6,depthTest:false}));ring.rotation.x=PI/2;ring.renderOrder=5;mkr.add(ring);mkr.visible=false;sc.add(mkr);
+let last=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(50,t-last);last=t;
+for(let i=A.length-1;i>=0;i--){const a=A[i];a.t+=dt;const p=Math.min(1,a.t/a.d);a.f(a.lin?p:p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2);if(p>=1){A.splice(i,1);a.e&&a.e()}}
+if(drag)I[drag.k].position.lerp(drag.goal,.4);
+const st=ST[si],ty=st&&(st.t||'drag'),act=st&&!busy&&(ty=='drag'||ty=='tap')?st.k:null;
+mkr.visible=!!(guide&&act&&ty=='drag'&&!drag);if(mkr.visible){mkr.position.set(st.tip.x,st.tip.y+.04,st.tip.z);mkr.scale.setScalar(1+.15*Math.sin(t/180))}
+for(const k in I){const v=guide&&k==act?.22+.18*Math.sin(t/200):0;I[k].traverse(o=>{if(o.isMesh)o.material.emissiveIntensity=v})}
+cs.t.lerp(ct.t,.07);cs.r+=(ct.r-cs.r)*.07;const r=cs.r*zf*Math.max(1,1.5/cam.aspect);
+cam.position.set(cs.t.x+r*Math.sin(cs.ph)*Math.sin(cs.th),cs.t.y+r*Math.cos(cs.ph),cs.t.z+r*Math.sin(cs.ph)*Math.cos(cs.th));cam.lookAt(cs.t);R.render(sc,cam)}
+rs();requestAnimationFrame(loop);
+</script>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script></body></html>
