@@ -1,0 +1,28 @@
+{
+  "name": "blood-group-testing-lab",
+  "version": "1.0.0",
+  "description": "Blood Group Testing Lab - Educational simulation for First Year practical learning",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Shubz100/Blood_Group_Simulation.git"
+  },
+  "keywords": [
+    "blood-group",
+    "medical-education",
+    "simulation",
+    "haematology"
+  ],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Shubz100/Blood_Group_Simulation/issues"
+  },
+  "homepage": "https://github.com/Shubz100/Blood_Group_Simulation#readme",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
