@@ -173,5 +173,8 @@ cs.t.lerp(ct.t,.07);cs.r+=(ct.r-cs.r)*.07;const r=cs.r*zf*Math.max(1,1.5/cam.asp
 cam.position.set(cs.t.x+r*Math.sin(cs.ph)*Math.sin(cs.th),cs.t.y+r*Math.cos(cs.ph),cs.t.z+r*Math.sin(cs.ph)*Math.cos(cs.th));cam.lookAt(cs.t);R.render(sc,cam)}
 rs();requestAnimationFrame(loop);
 </script>
-<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
-<script defer src="/_vercel/insights/script.js"></script></body></html>
+<script type="module">
+  import { inject } from 'https://cdn.jsdelivr.net/npm/@vercel/analytics@1/dist/index.mjs';
+  inject();
+</script>
+</body></html>
